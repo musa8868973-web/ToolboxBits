@@ -8,3 +8,5 @@ createRoot(document.getElementById('root')!).render(
     <App />
   </StrictMode>
 );
+
+(window as unknown as { __tbMounted?: boolean }).__tbMounted = true;

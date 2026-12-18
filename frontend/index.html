@@ -10,6 +10,106 @@
     />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/favicon.png" />
+    <script>
+      (function () {
+        var SHOW_ONCE_PER_VISIT = true;
+        var root = document.documentElement;
+        root.classList.add('tb-js');
+
+        var isDark = true;
+        try {
+          var saved = localStorage.getItem('tb_theme');
+          if (saved === 'light') isDark = false;
+          else if (saved === 'dark') isDark = true;
+          else if (window.matchMedia) isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        } catch (e) {}
+        root.classList.toggle('dark', isDark);
+
+        try {
+          if (SHOW_ONCE_PER_VISIT && sessionStorage.getItem('splashShown')) {
+            root.classList.add('tb-skip-splash');
+          }
+        } catch (e) {}
+      })();
+    </script>
+    <style>
+      #splash {
+        position: fixed;
+        inset: 0;
+        z-index: 99999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #f8fafc;
+        opacity: 1;
+        transition: opacity 300ms ease;
+        animation: tbSplashFallback 300ms ease 1500ms forwards;
+      }
+      html.dark #splash {
+        background-color: #060a0f;
+      }
+      html.tb-js #splash {
+        animation: none;
+      }
+      html.tb-skip-splash #splash {
+        display: none !important;
+      }
+      #splash.is-fading {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #splash svg {
+        width: 96px;
+        height: 96px;
+        display: block;
+        animation: tbSplashIcon 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+      @media (min-width: 640px) {
+        #splash svg {
+          width: 120px;
+          height: 120px;
+        }
+      }
+      @keyframes tbSplashIcon {
+        0% {
+          opacity: 0;
+          transform: scale(0.92);
+        }
+        20% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        80% {
+          opacity: 1;
+          transform: scale(1.02);
+        }
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      @keyframes tbSplashFallback {
+        to {
+          opacity: 0;
+          visibility: hidden;
+          pointer-events: none;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #splash svg {
+          animation: none;
+          opacity: 1;
+          transform: none;
+        }
+      }
+    </style>
+    <noscript>
+      <style>
+        #splash {
+          display: none !important;
+        }
+      </style>
+    </noscript>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -18,6 +118,69 @@
     />
   </head>
   <body class="bg-[#060A0F] text-[#F8FAFC] antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+    <div id="splash" aria-hidden="true">
+      <svg
+        width="120"
+        height="120"
+        viewBox="0 0 104 84"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          d="M30 35H74A7 7 0 0 1 74 49H28A14.5 14.5 0 0 1 28 20H76A22 22 0 0 1 76 64H28"
+          stroke="#05B37E"
+          stroke-width="9.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </div>
+    <script>
+      (function () {
+        var SHOW_ONCE_PER_VISIT = true;
+        var SPLASH_DURATION = 1500;
+        var MAX_WAIT = 4000;
+        var splash = document.getElementById('splash');
+        if (!splash) return;
+
+        if (document.documentElement.classList.contains('tb-skip-splash')) {
+          splash.remove();
+          return;
+        }
+
+        var prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        var start = typeof performance !== 'undefined' ? performance.now() : Date.now();
+        var done = false;
+
+        function dismiss() {
+          if (done) return;
+          done = true;
+          try {
+            if (SHOW_ONCE_PER_VISIT) sessionStorage.setItem('splashShown', '1');
+          } catch (e) {}
+          document.body.style.overflow = prevOverflow;
+          splash.classList.add('is-fading');
+          setTimeout(function () {
+            if (splash.parentNode) splash.parentNode.removeChild(splash);
+          }, 320);
+        }
+
+        function check() {
+          if (done) return;
+          var now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+          var elapsed = now - start;
+          if (elapsed >= MAX_WAIT || (elapsed >= SPLASH_DURATION && window.__tbMounted)) {
+            dismiss();
+          } else {
+            setTimeout(check, 50);
+          }
+        }
+
+        setTimeout(check, SPLASH_DURATION);
+        setTimeout(dismiss, MAX_WAIT);
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
