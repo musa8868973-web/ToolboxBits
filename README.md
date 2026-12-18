@@ -2,8 +2,6 @@
 
 > Free online mini tools: image and PDF compressor, QR code generator, word counter, age calculator and currency converter. No signup, fast, and private.
 
-*(Project name is a placeholder. Replace "ToolboxBits" with your final brand name.)*
-
 ---
 
 ## Table of Contents
