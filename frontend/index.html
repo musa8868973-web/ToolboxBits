@@ -43,7 +43,7 @@
         background-color: #f8fafc;
         opacity: 1;
         transition: opacity 300ms ease;
-        animation: tbSplashFallback 300ms ease 1500ms forwards;
+        animation: tbSplashFallback 300ms ease 1250ms forwards;
       }
       html.dark #splash {
         background-color: #060a0f;
@@ -62,7 +62,7 @@
         width: 96px;
         height: 96px;
         display: block;
-        animation: tbSplashIcon 1.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        animation: tbSplashIcon 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
       }
       @media (min-width: 640px) {
         #splash svg {
@@ -138,7 +138,7 @@
     <script>
       (function () {
         var SHOW_ONCE_PER_VISIT = true;
-        var SPLASH_DURATION = 1500;
+        var SPLASH_DURATION = 1250;
         var MAX_WAIT = 4000;
         var splash = document.getElementById('splash');
         if (!splash) return;
