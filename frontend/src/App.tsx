@@ -5,6 +5,7 @@ import { HelmetProvider } from 'react-helmet-async';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { CookieBanner } from './components/CookieBanner';
+import { SplashPopup } from './components/SplashPopup';
 import { HomePage } from './pages/HomePage';
 import { ToolPage } from './pages/ToolPage';
 import { AboutPage } from './pages/AboutPage';
@@ -50,6 +51,7 @@ export function App() {
       <QueryClientProvider client={queryClient}>
         <BrowserRouter>
           <div className="min-h-screen flex flex-col ambient-bg text-slate-900 dark:text-[#F8FAFC] transition-colors duration-200">
+            <SplashPopup />
             <Navbar isDark={isDark} onToggleTheme={() => setIsDark((d) => !d)} />
             <main className="flex-1">
               <Routes>
